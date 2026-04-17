@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Ember Sudoku",
+    "slug": "ember-sudoku",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "scheme": "embersudoku",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.embersudoku.app"
+    },
+    "android": {
+      "package": "com.embersudoku.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#F7F3EC"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
