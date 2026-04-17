@@ -25,7 +25,14 @@ src/engine/         Pure-TS Sudoku engine. No RN or DOM deps. Tested with Jest.
   __tests__/        Jest unit tests.
 ```
 
-UI code (`app/`, `src/screens/`, `src/state/`, `src/design/`) comes in Cycle 1 Week 2–3.
+```
+app/                Expo Router screens (index, play, stats, onboarding).
+src/screens/        Screen-sized components.
+src/components/     Smaller building blocks (Board, Cell, NumberPad, Header).
+src/state/          Zustand stores (game, stats) + pure helpers (dailyStreak).
+src/storage/        AsyncStorage adapter for Zustand `persist` + StorageKeys.
+src/design/         Design tokens (Paper & Ink palette, spacing, type).
+```
 
 ## Scripts
 
@@ -72,7 +79,7 @@ Any PR introducing the above should be flagged to the user for explicit sign-off
 
 ## Cycle Status
 
-- **Cycle 1 (Weeks 1-3):** Engine ✅ · Playable board ⬜ · Daily flow ⬜
+- **Cycle 1 (Weeks 1-3):** Engine ✅ · Playable board ✅ · Daily flow + persistence + onboarding + stats ✅
 - **Cycle 2:** Supabase backend, leaderboards, auth
 - **Cycle 3:** Monetization (RevenueCat, rewarded ads, gems economy)
 - **Cycle 4:** Ember metagame visuals, first variant (Killer)

@@ -21,7 +21,7 @@ export {
   popcount,
 } from './grid';
 export { countSolutions, hasUniqueSolution, isSolved, solve, solveUnique } from './solver';
-export { TECHNIQUES, applyMoves, makeSolveState } from './techniques';
+export { TECHNIQUES, applyMoves, makeSolveState, nextMove } from './techniques';
 export { rate } from './rater';
 export type { RatingResult } from './rater';
 export { generatePuzzle, generatePuzzleLoose, generateDaily } from './generator';

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -15,45 +16,88 @@ import { Header } from '@/components/Header';
 import { NumberPad } from '@/components/NumberPad';
 import { PaperInk, Radius, Spacing, Type } from '@/design/tokens';
 import type { Difficulty, Puzzle } from '@/engine';
-import { generatePuzzleLoose } from '@/engine';
+import { generateDaily, generatePuzzleLoose } from '@/engine';
 import { useGame } from '@/state/game';
+import { useStats } from '@/state/stats';
 
 interface PlayProps {
   difficulty?: Difficulty;
+  isDaily?: boolean;
+  dateKey?: string;
 }
 
-export function Play({ difficulty = 'medium' }: PlayProps) {
+export function Play({ difficulty = 'medium', isDaily = false, dateKey }: PlayProps) {
   const { width, height } = useWindowDimensions();
   const boardSize = Math.min(width - Spacing.lg * 2, height * 0.55);
   const [loading, setLoading] = useState(true);
+
+  const hasHydrated = useGame((s) => s.hasHydrated);
+  const persistedPuzzle = useGame((s) => s.puzzle);
+  const persistedIsDaily = useGame((s) => s.isDaily);
+  const persistedDate = useGame((s) => s.puzzleDate);
+  const persistedComplete = useGame((s) => s.isComplete);
   const newGame = useGame((s) => s.newGame);
   const tick = useGame((s) => s.tick);
   const isPaused = useGame((s) => s.isPaused);
   const isComplete = useGame((s) => s.isComplete);
 
+  const recordStart = useStats((s) => s.recordStart);
+  const recordCompletion = useStats((s) => s.recordCompletion);
+
+  const completionReportedRef = useRef(false);
+
   useEffect(() => {
+    if (!hasHydrated) return;
     let mounted = true;
-    // Generate in a microtask so the first paint shows the shell.
+
+    const canResume =
+      persistedPuzzle != null &&
+      !persistedComplete &&
+      (isDaily
+        ? persistedIsDaily && persistedDate === dateKey
+        : !persistedIsDaily && persistedPuzzle.difficulty === difficulty);
+
+    if (canResume) {
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     const run = async () => {
       const puzzle: Puzzle = await Promise.resolve().then(() =>
-        generatePuzzleLoose({ difficulty }),
+        isDaily ? generateDaily(new Date(), difficulty) : generatePuzzleLoose({ difficulty }),
       );
       if (!mounted) return;
-      newGame(puzzle);
+      newGame(puzzle, dateKey ? { isDaily, dateKey } : { isDaily });
+      recordStart();
+      completionReportedRef.current = false;
       setLoading(false);
     };
     run();
     return () => {
       mounted = false;
     };
-  }, [difficulty, newGame]);
+  }, [hasHydrated, difficulty, isDaily, dateKey]);
 
   useEffect(() => {
     if (loading || isPaused || isComplete) return;
     const id = setInterval(() => tick(1), 1000);
     return () => clearInterval(id);
   }, [loading, isPaused, isComplete, tick]);
+
+  useEffect(() => {
+    if (!isComplete || completionReportedRef.current) return;
+    const state = useGame.getState();
+    if (!state.puzzle) return;
+    completionReportedRef.current = true;
+    recordCompletion({
+      difficulty: state.puzzle.difficulty,
+      seconds: state.elapsedSeconds,
+      mistakes: state.mistakes,
+      isDaily: state.isDaily,
+      ...(state.puzzleDate ? { dateKey: state.puzzleDate } : {}),
+    });
+  }, [isComplete, recordCompletion]);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -84,10 +128,13 @@ function VictoryModal({ visible }: { visible: boolean }) {
             {mistakes === 1 ? '' : 's'}
           </Text>
           <Pressable
-            onPress={reset}
+            onPress={() => {
+              reset();
+              router.replace('/');
+            }}
             style={({ pressed }) => [styles.primaryBtn, pressed && { opacity: 0.7 }]}
           >
-            <Text style={styles.primaryBtnText}>New puzzle</Text>
+            <Text style={styles.primaryBtnText}>Done</Text>
           </Pressable>
         </View>
       </View>

@@ -418,6 +418,23 @@ export const TECHNIQUES: readonly TechniqueEntry[] = [
   { name: 'x-wing', find: findXWing },
 ] as const;
 
+/**
+ * Find the next human-readable move for a grid, scanning techniques from
+ * simplest to hardest. Returns the first placement if one exists at the
+ * easiest applicable technique; otherwise the first elimination. Used by
+ * the hint system.
+ */
+export function nextMove(values: Grid): Move | null {
+  const state = makeSolveState(values);
+  for (const t of TECHNIQUES) {
+    const moves = t.find(state);
+    if (moves.length === 0) continue;
+    const placement = moves.find((m) => m.kind === 'place');
+    return placement ?? moves[0]!;
+  }
+  return null;
+}
+
 export function applyMoves(state: SolveState, moves: Move[]): void {
   for (const m of moves) {
     if (m.kind === 'place') {

@@ -6,10 +6,21 @@ import { Play } from '@/screens/Play';
 const VALID: readonly Difficulty[] = ['easy', 'medium', 'hard', 'expert'];
 
 export default function PlayRoute() {
-  const { difficulty } = useLocalSearchParams<{ difficulty?: string }>();
+  const params = useLocalSearchParams<{
+    difficulty?: string;
+    daily?: string;
+    date?: string;
+  }>();
   const resolved: Difficulty =
-    difficulty && (VALID as readonly string[]).includes(difficulty)
-      ? (difficulty as Difficulty)
+    params.difficulty && (VALID as readonly string[]).includes(params.difficulty)
+      ? (params.difficulty as Difficulty)
       : 'medium';
-  return <Play difficulty={resolved} />;
+  const isDaily = params.daily === '1';
+  return (
+    <Play
+      difficulty={resolved}
+      isDaily={isDaily}
+      {...(params.date ? { dateKey: params.date } : {})}
+    />
+  );
 }
